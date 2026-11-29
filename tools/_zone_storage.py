@@ -150,7 +150,7 @@ def _get_json(url: str, ha_token: str, timeout: float = 10) -> dict | None:
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.URLError, OSError, ValueError:
+    except (urllib.error.URLError, OSError, ValueError):
         return None
     return data if isinstance(data, dict) else None
 

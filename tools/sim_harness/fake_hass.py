@@ -180,7 +180,7 @@ class _FakeServices:
             try:
                 indoor = float(attrs["current_temperature"])
                 setpoint = float(attrs["temperature"])
-            except KeyError, TypeError, ValueError:
+            except (KeyError, TypeError, ValueError):
                 # No reading or setpoint yet: the thermostat still owns its action, so CA's next command derives it.
                 self._derived_action[entity_id] = current
                 return
@@ -209,7 +209,7 @@ class _FakeServices:
         try:
             indoor = float(attrs["current_temperature"])
             setpoint = float(attrs["temperature"])
-        except KeyError, TypeError, ValueError:
+        except (KeyError, TypeError, ValueError):
             return
         deadband = self._action_deadband.get(entity_id, THERMOSTAT_ACTION_DEADBAND_F)
         derived = thermostat_running(mode, indoor, setpoint, current, start_f=deadband) or "idle"
@@ -239,7 +239,7 @@ class _FakeServices:
             try:
                 indoor = float(attrs["current_temperature"])
                 setpoint = float(attrs["temperature"])
-            except KeyError, TypeError, ValueError:
+            except (KeyError, TypeError, ValueError):
                 return
             prior = current if old_mode == new_mode else None
             derived = thermostat_running(new_mode, indoor, setpoint, prior, start_f=deadband) or "idle"
@@ -282,7 +282,7 @@ class _FakeServices:
             try:
                 indoor = float(attrs["current_temperature"])
                 setpoint = float(attrs["temperature"])
-            except KeyError, TypeError, ValueError:
+            except (KeyError, TypeError, ValueError):
                 pass
             else:
                 derived = thermostat_running(mode, indoor, setpoint, None, start_f=deadband) or "idle"

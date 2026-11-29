@@ -75,7 +75,7 @@ def _make_dt_module() -> Any:
             return None
         try:
             return datetime.fromisoformat(dt_str)
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             if raise_on_error:
                 raise
             return None

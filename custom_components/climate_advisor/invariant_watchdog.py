@@ -252,7 +252,7 @@ def _parse_minute(value: Any) -> int | None:
     parts = value.split(":")
     try:
         h, m = int(parts[0]), int(parts[1])
-    except ValueError, IndexError:
+    except (ValueError, IndexError):
         return None
     if not (0 <= h < 24 and 0 <= m < 60):
         return None

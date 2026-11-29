@@ -1048,7 +1048,7 @@ def ClimateAdvisorCoordinator_restore():  # noqa: N802 - the coordinator's resto
 
             if callable(fn) and "_apply_estimated_cost(recovered)" in inspect.getsource(fn):
                 return fn
-        except OSError, TypeError:
+        except (OSError, TypeError):
             continue
     raise AssertionError("restore method not found")
 

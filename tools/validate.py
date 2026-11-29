@@ -176,7 +176,7 @@ def check_strings(component_dir):
         _ = strings["config"]["step"]["user"]
         if verbose:
             print("  OK: config.step.user exists")
-    except KeyError, TypeError:
+    except (KeyError, TypeError):
         result.error("Missing required key path: config.step.user")
 
     # Issue #1061: HA reads translations/en.json at runtime, so it must equal strings.json.
@@ -301,7 +301,7 @@ def check_ha_translations(component_dir):
     try:
         with open(strings_path, encoding="utf-8") as f:
             strings = json.load(f)
-    except OSError, json.JSONDecodeError:
+    except (OSError, json.JSONDecodeError):
         return result  # check_strings reports it
 
     allowed = {

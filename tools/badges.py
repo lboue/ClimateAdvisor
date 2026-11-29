@@ -126,7 +126,7 @@ def read_junit(path: Path) -> JUnitCounts | None:
     """Count the testcases in a JUnit XML file; None when it is missing or not JUnit."""
     try:
         root = ET.parse(path).getroot()
-    except OSError, ET.ParseError:
+    except (OSError, ET.ParseError):
         return None
     if root.tag not in ("testsuites", "testsuite"):
         return None
@@ -151,7 +151,7 @@ def read_coverage_percent(path: Path) -> float | None:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         return float(data["totals"]["percent_covered"])
-    except OSError, ValueError, KeyError, TypeError:
+    except (OSError, ValueError, KeyError, TypeError):
         return None
 
 
@@ -159,7 +159,7 @@ def read_ledger_count(path: Path) -> int | None:
     """Number of triaged real-HA golden divergences in the ledger; None when unavailable."""
     try:
         entries = json.loads(path.read_text(encoding="utf-8"))["entries"]
-    except OSError, ValueError, KeyError, TypeError:
+    except (OSError, ValueError, KeyError, TypeError):
         return None
     return len(entries) if isinstance(entries, list) else None
 
@@ -177,7 +177,7 @@ def read_quality_scale(path: Path) -> dict[str, str] | None:
     """
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
-    except OSError, UnicodeDecodeError:
+    except (OSError, UnicodeDecodeError):
         return None
     rules: dict[str, str] = {}
     in_rules = False
@@ -246,7 +246,7 @@ def read_strict_typing(list_file: Path, package: Path) -> tuple[int, int] | None
             for line in list_file.read_text(encoding="utf-8").splitlines()
             if line.strip() and not line.lstrip().startswith("#")
         ]
-    except OSError, UnicodeDecodeError:
+    except (OSError, UnicodeDecodeError):
         return None
     total = sum(1 for p in package.rglob("*.py") if "__pycache__" not in p.parts)
     if not listed or not total:

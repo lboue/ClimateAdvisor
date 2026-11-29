@@ -134,7 +134,7 @@ class FanModeEvidence:
             return cls(
                 fan_min=max(0.0, float(data.get("fan_min", 0.0))), idle_min=max(0.0, float(data.get("idle_min", 0.0)))
             )
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return cls()
 
 

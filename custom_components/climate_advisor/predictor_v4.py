@@ -1317,7 +1317,7 @@ def _mae(vals: Sequence[float] | None) -> float | None:
 def _iso_epoch(raw: Any) -> float | None:
     try:
         return datetime.fromisoformat(str(raw)).timestamp()
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
 
 
@@ -1375,7 +1375,7 @@ def _carry_record(raw: Any) -> dict[str, Any] | None:
             "calibrated": bool(raw.get("calibrated", False)),
             "counted_through": None if raw.get("counted_through") is None else float(raw["counted_through"]),
         }
-    except KeyError, TypeError, ValueError:
+    except (KeyError, TypeError, ValueError):
         return None
     lo, hi = HOUSE_BOUNDS["q_h"]
     if not all(_finite(rec[k]) for k in ("q", "on_f", "off_f", "keep")) or not lo <= rec["q"] <= hi:
@@ -2277,7 +2277,7 @@ def fit_display_nodes(
     fit_info = model.fit if isinstance(model.fit, Mapping) else {}
     try:
         horizon_h = int(fit_info.get("horizon_h", 12) or 12)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         horizon_h = 12
     horizon_steps = max(4, int(horizon_h * 60 / V4_STEP_MINUTES))
     taken = {model.primary, CA_NODE, *model.sensors}
@@ -2708,7 +2708,7 @@ def from_dict(d: Any) -> V4Model | None:
             openness=openness,
             display_nodes=display,
         )
-    except KeyError, TypeError, ValueError, AttributeError, IndexError:
+    except (KeyError, TypeError, ValueError, AttributeError, IndexError):
         return None
 
 
@@ -2724,7 +2724,7 @@ def _display_nodes_from(raw: Any, sensors: Sequence[str]) -> dict[str, dict[str,
             continue
         try:
             nd = {k: float(p[k]) for k in NODE_KEYS}
-        except KeyError, TypeError, ValueError:
+        except (KeyError, TypeError, ValueError):
             continue
         if all(_finite(nd[k]) and lo - 1e-9 <= nd[k] <= hi + 1e-9 for k, (lo, hi) in NODE_BOUNDS.items()):
             out[sid] = nd
@@ -2771,7 +2771,7 @@ def in_sleep_window(local: datetime, sleep_time: str | None, wake_time: str | No
         sh, sm = (int(x) for x in str(sleep_time).split(":")[:2])
         wh, wm = (int(x) for x in str(wake_time).split(":")[:2])
         now_m = local.hour * 60 + local.minute
-    except ValueError, AttributeError:
+    except (ValueError, AttributeError):
         return False
     s_m, w_m = sh * 60 + sm, wh * 60 + wm
     if s_m == w_m:
@@ -3528,7 +3528,7 @@ def _archive_index(snaps: Sequence[Mapping[str, Any]] | None, tz: tzinfo) -> tup
             try:
                 hts = _parse_ts(pair[0], tz)
                 val = _num(pair[1])
-            except TypeError, IndexError, KeyError:
+            except (TypeError, IndexError, KeyError):
                 continue
             if hts is not None and val is not None:
                 table[int(hts.timestamp() // 3600)] = val

@@ -80,7 +80,7 @@ def epoch_range(rows: list[dict[str, Any]], n: int, lo: float, hi: float) -> tup
     try:
         i = bisect.bisect_left(rows, lo, 0, n, key=_aware_epoch)
         j = bisect.bisect_right(rows, hi, i, n, key=_aware_epoch)
-    except _NaiveRow, KeyError, TypeError, ValueError, OverflowError, OSError:
+    except (_NaiveRow, KeyError, TypeError, ValueError, OverflowError, OSError):
         return None
     return i, j
 

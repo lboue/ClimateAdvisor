@@ -1368,7 +1368,7 @@ def filter_events_by_window(
                 event_dt = datetime.datetime.fromisoformat(str(raw_time))
                 if event_dt.tzinfo is None:
                     event_dt = event_dt.replace(tzinfo=datetime.UTC)
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 event_dt = None
                 filtered.append(entry)
                 continue
@@ -1767,7 +1767,7 @@ def _fmt_temp_cell(val: Any, unit: str) -> str:
     """Format a temperature value for a timeline table cell; em-dash when unavailable."""
     try:
         return format_temp(float(val), unit)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return "—"
 
 
@@ -1931,7 +1931,7 @@ def _parse_event_time(raw_time: Any) -> datetime.datetime | None:
     else:
         try:
             dt = datetime.datetime.fromisoformat(str(raw_time))
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             return None
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=datetime.UTC)
@@ -2091,7 +2091,7 @@ def _band_setpoint_msg(floor: Any, ceiling: Any, active: Any, unit: str) -> i18n
     try:
         floor_f = float(floor)
         ceiling_f = float(ceiling)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return ""
     edges = {"floor": _tp(floor_f, unit), "ceiling": _tp(ceiling_f, unit)}
     if active == "ceiling":
@@ -2351,7 +2351,7 @@ def _render_pre_cool_applied(p: dict, unit: str) -> tuple[Cell, Cell]:
                 settings = _band_setpoint_msg(floor, float(target), "ceiling", unit)
             else:
                 settings = _m("setpoint_cool", target=_tp(float(target), unit))
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             pass
     return label, settings
 
@@ -2804,7 +2804,7 @@ def _local_hhmm(iso: Any) -> str:
     try:
         t = dt_util.parse_datetime(iso) if isinstance(iso, str) and iso else None
         return fmt_day_stamp(t) if isinstance(t, datetime.datetime) else ""
-    except TypeError, ValueError, AttributeError:
+    except (TypeError, ValueError, AttributeError):
         return ""
 
 
@@ -2966,7 +2966,7 @@ def _render_forecast_model_changed(p: dict, unit: str) -> tuple[Cell, Cell]:
         return label, tmpl.format(
             **{str(k): format_temp_delta(float(v), unit, 2) for k, v in temps.items() if isinstance(v, (int, float))}
         )
-    except KeyError, IndexError, ValueError:
+    except (KeyError, IndexError, ValueError):
         return label, ""
 
 
@@ -3702,7 +3702,7 @@ def _render_overcool_ended(p: dict, unit: str) -> tuple[Cell, Cell]:
     minutes = p.get("minutes")
     try:
         minutes_txt = f"{float(minutes):.0f}" if minutes is not None else None
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         minutes_txt = None
     return (
         _m(
@@ -3849,7 +3849,7 @@ def _render_stuck_grace_recovered(p: dict, unit: str) -> tuple[Cell, Cell]:
         _end = dt_util.parse_datetime(grace_end) if grace_end else None
         if isinstance(_end, datetime.datetime):
             grace_end = dt_util.as_local(_end).isoformat()
-    except TypeError, ValueError, AttributeError:
+    except (TypeError, ValueError, AttributeError):
         pass
     return _m("grace_recovered_expired", end=str(grace_end)), settings
 
@@ -5081,7 +5081,7 @@ async def build_state_cross_validation_context(hass: Any, coordinator: Any, **kw
                 f"[OK] Indoor {_ct_s} is within comfort band "
                 f"[{format_temp(ch, _temp_unit, 1)}-{format_temp(cc, _temp_unit, 1)}]"
             )
-    except ValueError, TypeError:
+    except (ValueError, TypeError):
         pass
 
     lines = ["=== STATE CROSS-VALIDATION ===", *(state_flags if state_flags else ["  No contradictions detected."])]

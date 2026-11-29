@@ -970,7 +970,7 @@ def dt_util_parse(ts):
 
     try:
         v = _dt.fromisoformat(ts)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
     return v if v.tzinfo else v.replace(tzinfo=UTC)
 

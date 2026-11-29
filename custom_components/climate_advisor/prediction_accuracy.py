@@ -803,7 +803,7 @@ def _out_pairs(pairs: Sequence[tuple[float, float]], tz: tzinfo, unit: str) -> l
 def _hhmm(value: Any) -> tuple[int, int] | None:
     try:
         h, m = (int(x) for x in str(value).split(":")[:2])
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
     return (h, m) if 0 <= h < 24 and 0 <= m < 60 else None
 

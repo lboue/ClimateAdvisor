@@ -577,7 +577,7 @@ class FakeHassPromiseSource:
 
                 try:
                     setpoint = to_fahrenheit(float(setpoint), self._unit)
-                except TypeError, ValueError:
+                except (TypeError, ValueError):
                     setpoint = None
             mode = data.get("fan_mode") if service == "set_fan_mode" else data.get("hvac_mode")
             from custom_components.climate_advisor.thermostat_profile import (  # noqa: PLC0415

@@ -763,7 +763,7 @@ def _parse_line(rows: dict, file_leads: list, leads: tuple[str, ...], cutoff: fl
     for key, vals in rows.items():
         try:
             epoch = int(key)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             continue
         if epoch < cutoff or not isinstance(vals, list):
             continue

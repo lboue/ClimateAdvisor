@@ -336,7 +336,7 @@ class _FakeThermostatView:
     def _num(value: Any) -> float | None:
         try:
             return float(value)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return None
 
     @property
@@ -826,7 +826,7 @@ def _dispatch_event(
             if _cls_indoor_f is not None:
                 try:
                     _cls_indoor_f = float(_cls_indoor_f)
-                except TypeError, ValueError:
+                except (TypeError, ValueError):
                     _cls_indoor_f = None
         # Issue #474: when a real coordinator is present, also set its own
         # _current_classification — _async_thermostat_changed's override-detection

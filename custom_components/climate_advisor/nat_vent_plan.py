@@ -333,7 +333,7 @@ def _outdoor_at(predicted_outdoor: list[dict] | None, when: datetime) -> float |
         try:
             ts = datetime.fromisoformat(entry["ts"])
             gap = abs((ts - when).total_seconds())
-        except KeyError, ValueError, TypeError:
+        except (KeyError, ValueError, TypeError):
             continue
         if temp is not None and (best is None or gap < best[0]):
             best = (gap, float(temp))
@@ -561,7 +561,7 @@ def compute_nat_vent_plan(
             continue
         try:
             ts = datetime.fromisoformat(ts_str)
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             continue
         if float(i_temp) > _breach_ceiling:
             result["ceiling_breach_time"] = ts

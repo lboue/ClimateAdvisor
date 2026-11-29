@@ -43,7 +43,7 @@ def parse_event_time(time_str: str, default: datetime) -> datetime:
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=UTC)
         return dt
-    except ValueError, AttributeError:
+    except (ValueError, AttributeError):
         return default
 
 
@@ -148,7 +148,7 @@ def build_classification_from_event(event: dict, config: dict | None = None) -> 
         try:
             h, m = val.split(":")
             return dt_time(int(h), int(m))
-        except ValueError, AttributeError:
+        except (ValueError, AttributeError):
             return None
 
     # --- Stated fields win over the classifier's ---

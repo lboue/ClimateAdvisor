@@ -895,7 +895,7 @@ def parse_thermostat_capabilities(hvac_modes: Any, supported_features: Any) -> T
 
     try:
         features = int(supported_features)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         features = 0
 
     supports_heat_cool = "heat_cool" in modes or "auto" in modes
@@ -1167,7 +1167,7 @@ def pre_cool_waking_date(at: datetime, config: dict) -> date:
     try:
         _h, _m = (int(x) for x in str(pre_cool_sleep_window_config(config)["wake_time"]).split(":")[:2])
         wake = dt_time(_h, _m)
-    except ValueError, TypeError:
+    except (ValueError, TypeError):
         wake = dt_time(6, 30)
     return local.date() if local.time() < wake else local.date() + timedelta(days=1)
 
@@ -1570,7 +1570,7 @@ def _in_sleep_window(now: datetime, config: dict) -> bool:
         now_time = now.time().replace(second=0, microsecond=0)
         sleep_t = dt_time(sleep_h, sleep_m)
         wake_t = dt_time(wake_h, wake_m)
-    except ValueError, AttributeError:
+    except (ValueError, AttributeError):
         return False
     if sleep_t == wake_t:
         return False
@@ -3491,7 +3491,7 @@ class AutomationEngine:
         """The running grace's end as an aware datetime, or None when unknown."""
         try:
             end = dt_util.parse_datetime(self._grace_end_time) if self._grace_end_time else None
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return None
         if isinstance(end, datetime) and end.tzinfo is None:
             end = end.replace(tzinfo=UTC)
@@ -4701,7 +4701,7 @@ class AutomationEngine:
                 _hold_end = self._fan_off_hold_until
                 if _hold_end is not None:
                     _retry_s = max(30.0, (_hold_end - dt_util.now()).total_seconds() + 5.0)
-            except TypeError, ValueError, AttributeError:
+            except (TypeError, ValueError, AttributeError):
                 _retry_s = WHF_SEALED_CYCLE_RETRY_S
             _LOGGER.info(
                 "Min-runtime cycle deferred: occupant's fan-off hold active (retry in %ds) role=%s",
@@ -5251,7 +5251,7 @@ class AutomationEngine:
         unit = self._temp_unit
         try:
             current_f = to_fahrenheit(float(raw_setpoint), unit)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return True
         current_f = self._overcool_adopt_setpoint(current_f, target_f, decision_mode)
         return abs(current_f - target_f) <= OVERRIDE_ADOPT_SETPOINT_TOLERANCE_F
@@ -6382,7 +6382,7 @@ class AutomationEngine:
                 wake += timedelta(days=1)
             if dt_util.now() >= wake:
                 return None
-        except ValueError, IndexError, TypeError:  # no usable wake time or mixed naive/aware: do not guess
+        except (ValueError, IndexError, TypeError):  # no usable wake time or mixed naive/aware: do not guess
             return None
         return band
 
@@ -8209,7 +8209,7 @@ class AutomationEngine:
         try:
             parts = str(wake).split(":")
             wake_dt = now.replace(hour=int(parts[0]), minute=int(parts[1]), second=0, microsecond=0)
-        except ValueError, IndexError, TypeError:
+        except (ValueError, IndexError, TypeError):
             return None
         since = seconds_since(wake_dt, now=now)
         if not 0.0 <= since < WAKE_STEP_GRACE_S:
@@ -12994,7 +12994,7 @@ class AutomationEngine:
             _end = dt_util.parse_datetime(end_iso) if end_iso else None
             if _end is not None:
                 remaining_minutes = max(0, int((_end - dt_util.now()).total_seconds() // 60))
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             remaining_minutes = None
 
         if cancel_timers:
@@ -14293,7 +14293,7 @@ class AutomationEngine:
             return None
         try:
             parsed = dt_util.parse_datetime(self._whf_press_time)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return None
         return parsed if isinstance(parsed, datetime) else None
 
@@ -17026,7 +17026,7 @@ class AutomationEngine:
                     current_setpoint_f = self._overcool_adopt_setpoint(
                         to_fahrenheit(float(raw_setpoint), unit), decision_target_f, decision_mode
                     )
-        except TypeError, ValueError, AttributeError:
+        except (TypeError, ValueError, AttributeError):
             current_setpoint_f = None
             target_setpoint_f = None
 
@@ -17270,7 +17270,7 @@ class AutomationEngine:
             _end = dt_util.parse_datetime(end_iso) if end_iso else None
             if _end is not None:
                 ends = dt_util.as_local(_end).strftime("%H:%M")
-        except TypeError, ValueError, AttributeError:
+        except (TypeError, ValueError, AttributeError):
             ends = None
         return f"trigger={trigger or None} source={source or None} ends={ends}"
 
@@ -17352,7 +17352,7 @@ class AutomationEngine:
             _end = self._fan_off_hold_until
             if _end is not None:
                 remaining_min = round(max(0.0, (_end - dt_util.now()).total_seconds()) / 60.0, 1)
-        except TypeError, ValueError, AttributeError:
+        except (TypeError, ValueError, AttributeError):
             remaining_min = None
         _LOGGER.info(
             "Nat-vent not re-entered: occupant's fan-off hold wins over comfort-ceiling bypass "
@@ -17619,7 +17619,7 @@ class AutomationEngine:
             return None
         try:
             ts = datetime.fromisoformat(ts_iso)
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             return None
         if ts.tzinfo is None:
             ts = ts.replace(tzinfo=UTC)
@@ -17685,7 +17685,7 @@ class AutomationEngine:
                 continue
             try:
                 ts = datetime.fromisoformat(entry["ts"])
-            except KeyError, ValueError, TypeError:
+            except (KeyError, ValueError, TypeError):
                 continue
             if ts.tzinfo is None:
                 ts = ts.replace(tzinfo=UTC)
@@ -18075,7 +18075,7 @@ class AutomationEngine:
             if prev is not None and prev.get("candidate_family") == candidate and prev.get("end_ts"):
                 try:
                     gap = (now - datetime.fromisoformat(prev["end_ts"])).total_seconds()
-                except TypeError, ValueError:
+                except (TypeError, ValueError):
                     gap = None
                 if gap is not None and 0 <= gap <= _COMFORT_HOLD_MERGE_S:
                     prev["end_ts"] = None
@@ -18736,7 +18736,7 @@ class AutomationEngine:
                     )
                     for _own in _own_temps_cg
                 )
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 _holds_own_at_ceiling_cg = False
         if (
             not self.dry_run
@@ -20047,7 +20047,7 @@ class AutomationEngine:
                 continue
             try:
                 value = float(raw)
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 continue
             new.append(OwnSetpointWrite(entity_id, attribute, value, now, context_id))
         if not new:
@@ -20094,7 +20094,7 @@ class AutomationEngine:
             if write is None:
                 return None
             return echo_window_wait_s(write, now)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return None
 
     def _arm_post_fan_setpoint_verify(self, slot: str) -> None:
@@ -20349,7 +20349,7 @@ class AutomationEngine:
                 return False
             try:
                 ts = datetime.fromisoformat(ts_iso)
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 return False
             now = dt_util.now()
             if not isinstance(now, datetime):
@@ -22438,7 +22438,7 @@ class AutomationEngine:
             return None
         try:
             value = float(raw)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return None
         return value if math.isfinite(value) else None
 
@@ -22883,7 +22883,7 @@ class AutomationEngine:
         if last_notified:
             try:
                 self._last_welcome_home_notified = datetime.fromisoformat(last_notified)
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 self._last_welcome_home_notified = None
         else:
             self._last_welcome_home_notified = None
@@ -23013,7 +23013,7 @@ class AutomationEngine:
             return
         try:
             until = datetime.fromisoformat(raw)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return
         if until.tzinfo is None:
             until = until.replace(tzinfo=UTC)
@@ -23043,7 +23043,7 @@ class AutomationEngine:
             return None
         try:
             end_dt = datetime.fromisoformat(grace_end_time)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return None
         remaining_seconds = (end_dt - dt_util.now()).total_seconds()
         if remaining_seconds <= 0:
@@ -23072,7 +23072,7 @@ class AutomationEngine:
             _own = state.get("fan_override_until")
             try:
                 _own_dt = datetime.fromisoformat(_own) if _own else None
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 _own_dt = None
             if _own_dt is not None and _own_dt.tzinfo is None:
                 _own_dt = _own_dt.replace(tzinfo=UTC)

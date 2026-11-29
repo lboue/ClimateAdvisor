@@ -132,7 +132,7 @@ def _is_whole(raw: Any) -> bool | None:
     """True when ``raw`` is a whole number, False when it has a fraction, None when it is not a finite number."""
     try:
         value = float(raw)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
     if not math.isfinite(value):
         return None

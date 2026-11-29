@@ -157,7 +157,7 @@ def _compact(cycle: dict[str, Any]) -> _Cycle | None:
         c.oy = array("i", (round(v * osc) for _, v in orows))
         c.end = (t_on + c.t[-1]) if rows else t_on
         return c
-    except KeyError, TypeError, ValueError, IndexError, OverflowError:
+    except (KeyError, TypeError, ValueError, IndexError, OverflowError):
         return None
 
 
@@ -296,7 +296,7 @@ def _decode(d: Any, version: int) -> _Cycle | None:
         c.oy = array("i", oy if oshift == 1 else [x // oshift for x in oy])
         c.end = (c.t_on + c.t[-1]) if t else c.t_on
         return c
-    except KeyError, TypeError, ValueError, IndexError, OverflowError:
+    except (KeyError, TypeError, ValueError, IndexError, OverflowError):
         return None
 
 

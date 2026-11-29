@@ -225,7 +225,7 @@ def _text(texts: Mapping[str, str], key: str, **placeholders: str) -> str:
         return key
     try:
         return template.format(**placeholders)
-    except KeyError, IndexError, ValueError:
+    except (KeyError, IndexError, ValueError):
         return template
 
 
@@ -581,7 +581,7 @@ def humid_ceiling_display(stored_f: Any, is_celsius: bool) -> tuple[float, float
         lo, hi, step = MIN_HUMID_AIR_GUARD_CEILING_F, MAX_HUMID_AIR_GUARD_CEILING_F, 1.0
     try:
         value_f = float(stored_f) if stored_f is not None else None
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         value_f = None
     if value_f is None:
         default = round(_display_default(DEFAULT_HUMID_AIR_GUARD_CEILING_F, is_celsius, lo, hi), 1)

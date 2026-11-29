@@ -147,7 +147,7 @@ def interpolate_numeric(states: list[dict], timestamps: list[datetime], attr: st
         try:
             raw = state["attributes"].get(attr) if attr else state["state"]
             result.append(float(raw))
-        except ValueError, TypeError, KeyError:
+        except (ValueError, TypeError, KeyError):
             result.append(None)
     return result
 
@@ -1691,7 +1691,7 @@ def _seconds_between(earlier: str | None, later: str) -> float | None:
         return None
     try:
         return (datetime.fromisoformat(str(later)) - datetime.fromisoformat(str(earlier))).total_seconds()
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
 
 
@@ -1702,7 +1702,7 @@ def _setpoint_confirmed_steady(rows: list[dict], idx: int) -> bool:
     sp = rows[idx].get("setpoint")
     try:
         on_t = datetime.fromisoformat(str(rows[idx]["ts"]))
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return False
     if sp is None:
         return False
@@ -1712,7 +1712,7 @@ def _setpoint_confirmed_steady(rows: list[dict], idx: int) -> bool:
             return False
         try:
             age_s = (on_t - datetime.fromisoformat(str(rows[j]["ts"]))).total_seconds()
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return False
         if age_s >= _swing.THERMAL_SWING_SETPOINT_CHANGE_WINDOW_S:
             return True

@@ -51,7 +51,7 @@ def _valid_rh(raw: Any) -> float | None:
         return None
     try:
         v = float(raw)
-    except ValueError, TypeError:
+    except (ValueError, TypeError):
         return None
     if not math.isfinite(v) or not 0.0 <= v <= 100.0:
         return None

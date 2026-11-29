@@ -237,7 +237,7 @@ def _old_reader_lines(raw: dict, my_leads: tuple[str, ...], cutoff: float) -> tu
         for key, vals in rows.items():
             try:
                 epoch = int(key)
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 continue
             if epoch < cutoff or not isinstance(vals, list):
                 continue

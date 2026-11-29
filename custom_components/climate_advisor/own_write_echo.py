@@ -141,7 +141,7 @@ def resolve_step(raw_step: object, unit: str | None) -> float:
     """The thermostat's advertised ``target_temp_step`` when it is a usable positive number, else the default."""
     try:
         step = float(raw_step)  # type: ignore[arg-type]
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return default_step(unit)
     if not math.isfinite(step) or step <= 0:
         return default_step(unit)
@@ -300,7 +300,7 @@ def decide_setpoint_echo(
     for attribute, raw in observed.items():
         try:
             value = float(raw)  # type: ignore[arg-type]
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return EchoVerdict(False, "no_match")
         accounted = False
         for write in live:
@@ -355,7 +355,7 @@ def holds_own_setpoint(
     for attribute, raw in observed.items():
         try:
             value = float(raw)  # type: ignore[arg-type]
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return False
         if not math.isfinite(value):
             return False

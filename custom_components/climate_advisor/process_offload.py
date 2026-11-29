@@ -202,7 +202,7 @@ def _relay_logs(logger: logging.Logger, job: str, stderr: bytes) -> None:
             name = rec.get("name")
             if isinstance(name, str) and name:
                 target = logging.getLogger(name)
-        except ValueError, KeyError, TypeError, AttributeError:
+        except (ValueError, KeyError, TypeError, AttributeError):
             level, msg = logging.WARNING, line
         target.log(level, "worker %s: %s", job, _cap_message(msg))
 

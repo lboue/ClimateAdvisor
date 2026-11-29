@@ -157,7 +157,7 @@ class NightValidation:
             try:
                 n = int(v["n_nights"])
                 mae = float(v["mae_f"])
-            except KeyError, TypeError, ValueError:
+            except (KeyError, TypeError, ValueError):
                 continue
             if not math.isfinite(mae):
                 continue

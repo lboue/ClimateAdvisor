@@ -853,7 +853,7 @@ def strip_covers(spans: list[dict[str, Any]], row: str, at: datetime) -> bool:
         try:
             if datetime.fromisoformat(d["start"]) <= at < datetime.fromisoformat(d["end"]):
                 return True
-        except KeyError, TypeError, ValueError:
+        except (KeyError, TypeError, ValueError):
             continue
     return False
 

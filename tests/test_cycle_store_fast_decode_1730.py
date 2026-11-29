@@ -59,7 +59,7 @@ def _old_decode(d: Any, version: int) -> cs._Cycle | None:
                 "w": d.get("w"),
             }
         )
-    except KeyError, TypeError, ValueError:
+    except (KeyError, TypeError, ValueError):
         return None
 
 

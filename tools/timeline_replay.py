@@ -116,7 +116,7 @@ class Row:
     def of(cls, e: dict, tz: tzinfo) -> Row | None:
         try:
             ts = datetime.fromisoformat(e["ts"]).astimezone(tz)
-        except KeyError, ValueError, TypeError:
+        except (KeyError, ValueError, TypeError):
             return None
 
         def num(k: str) -> float | None:

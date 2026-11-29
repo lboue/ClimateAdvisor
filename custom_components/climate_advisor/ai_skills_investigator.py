@@ -283,7 +283,10 @@ async def async_build_investigator_context(
     # triage never again needs a manual "can you tell me what your thermostat reports"
     # round-trip (the exact pattern that stalled #893/#894's diagnosis).
     try:
-        from .diagnostic_snapshot import async_build_diagnostic_snapshot, render_diagnostic_snapshot_text  # noqa: PLC0415
+        from .diagnostic_snapshot import (  # noqa: PLC0415
+            async_build_diagnostic_snapshot,
+            render_diagnostic_snapshot_text,
+        )
 
         # Issue #1331: the control-quality report is built in the executor, not on the event loop.
         sections.append(render_diagnostic_snapshot_text(await async_build_diagnostic_snapshot(hass, coordinator)))
@@ -493,7 +496,7 @@ def investigation_fallback(coordinator: Any, **kwargs: Any) -> dict[str, Any]:
                                 "window_compliance is 0.0 but a 'low_window_compliance'"
                                 " suggestion exists — compliance counter may be zeroed incorrectly"
                             )
-                    except TypeError, ValueError:
+                    except (TypeError, ValueError):
                         pass
 
                 # High override count check
@@ -505,7 +508,7 @@ def investigation_fallback(coordinator: Any, **kwargs: Any) -> dict[str, Any]:
                                 f"total_manual_overrides={total_overrides} is unusually high (>50)."
                                 f" Verify that overrides are not being double-counted."
                             )
-                    except TypeError, ValueError:
+                    except (TypeError, ValueError):
                         pass
             except Exception:
                 _LOGGER.warning("investigator fallback: failed compliance cross-check")
@@ -526,7 +529,7 @@ def investigation_fallback(coordinator: Any, **kwargs: Any) -> dict[str, Any]:
                                         f"frequent_overrides suggestion cites override_count={count}"
                                         f" which exceeds the suspicious threshold of 50."
                                     )
-                            except TypeError, ValueError:
+                            except (TypeError, ValueError):
                                 pass
             except Exception:
                 _LOGGER.warning("investigator fallback: failed override suggestion check")
@@ -634,7 +637,7 @@ def investigation_fallback(coordinator: Any, **kwargs: Any) -> dict[str, Any]:
                 continue
             try:
                 commanded_val = float(commanded)
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 continue
             if etype == "setpoint_nudge":
                 nudged_values.add(commanded_val)

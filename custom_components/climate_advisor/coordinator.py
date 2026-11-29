@@ -817,7 +817,7 @@ def _ventilation_row_states(entries: list[dict]) -> list[dict[str, bool]]:
             ts = datetime.fromisoformat(entry.get("ts", ""))
             if ts.tzinfo is None:
                 ts = ts.replace(tzinfo=UTC)
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             ts = None
         if ts is not None and prev_open and not win_open:
             last_close = ts
@@ -1326,7 +1326,7 @@ def _restore_briefing_text(text: str, wire: Any) -> str:
             if isinstance(key, str) and key.startswith("briefing.full.") and isinstance(params, dict):
                 wire = {**wire, "params": {**_BRIEFING_FULL_SLOTS_ADDED, **params}}  # a briefing stored before 0.9.76
             return BriefingText(text, i18n.Msg.from_wire(wire))
-        except KeyError, TypeError, ValueError, i18n.I18nError:
+        except (KeyError, TypeError, ValueError, i18n.I18nError):
             _LOGGER.warning("Stored briefing message could not be read; showing the stored English text")
     return text
 
@@ -3033,7 +3033,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
         self.last_update_error_time = state.get("last_update_error_time")
         try:
             self.consecutive_failure_count = int(state.get("consecutive_failure_count", 0) or 0)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             self.consecutive_failure_count = 0
 
         # Issue #1349: observe-only (the Automation switch) is the occupant's own setting, not
@@ -3142,7 +3142,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
             for k, v in raw_archive.items():
                 try:
                     restored[int(k)] = float(v)
-                except ValueError, TypeError:
+                except (ValueError, TypeError):
                     continue
             _archive_expire_cutoff = int((dt_util.now() - timedelta(days=7)).timestamp())
             self._pred_archive = {k: v for k, v in restored.items() if k >= _archive_expire_cutoff}
@@ -3257,7 +3257,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
             self._briefing_nat_vent_cutoff = (
                 datetime.fromisoformat(_restored_nat_vent_cutoff) if _restored_nat_vent_cutoff else None
             )
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             self._briefing_nat_vent_cutoff = None
         self._briefing_nat_vent_cutoff_reason = briefing.get("briefing_nat_vent_cutoff_reason")
         _restored_evening_open_time = briefing.get("briefing_evening_open_time")
@@ -3265,7 +3265,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
             self._briefing_evening_open_time = (
                 datetime.fromisoformat(_restored_evening_open_time) if _restored_evening_open_time else None
             )
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             self._briefing_evening_open_time = None
 
         # Occupancy state (same-day only; async_setup() then lets the live toggles win, Issue #1354) —
@@ -3277,7 +3277,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
         if away_since:
             try:
                 self._occupancy_away_since = datetime.fromisoformat(away_since)
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 self._occupancy_away_since = None
 
         _LOGGER.info("State restore complete")
@@ -5844,7 +5844,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
             for _ae in self._last_predicted_indoor:
                 try:
                     _ae_dt = datetime.fromisoformat(_ae["ts"])
-                except ValueError, KeyError:
+                except (ValueError, KeyError):
                     continue
                 if _ae_dt > _archive_cutoff:
                     break
@@ -7846,7 +7846,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                         continue
                     try:
                         new_entry[key] = to_fahrenheit(float(value), unit)
-                    except ValueError, TypeError:
+                    except (ValueError, TypeError):
                         continue
                 normalised.append(new_entry)
             _LOGGER.debug("Hourly forecast normalised: entries=%d unit=%s", len(normalised), unit)
@@ -8133,7 +8133,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
             return
         try:
             age_s = seconds_since(datetime.fromisoformat(raw), now=dt_util.now())  # naive stamp: TypeError, ignored
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return
         if 0 <= age_s < V4_FIT_RETRY_MIN_INTERVAL_S:
             self._v4_last_fit_attempt = _monotonic() - age_s
@@ -9531,7 +9531,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
             for entry in self._last_predicted_indoor:
                 try:
                     curve.append((datetime.fromisoformat(entry["ts"]), float(entry["temp"])))
-                except KeyError, TypeError, ValueError:
+                except (KeyError, TypeError, ValueError):
                     continue
             if curve:
                 archive.record(now, {"_ca": curve}, "_ca")
@@ -9914,7 +9914,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
         for entry in _build_future_forecast_outdoor(self._hourly_forecast_temps, None):
             try:
                 hourly.append(datetime.fromisoformat(entry["ts"]))
-            except KeyError, ValueError:
+            except (KeyError, ValueError):
                 continue
         grid: list[datetime] = []
         for i, t in enumerate(hourly):
@@ -10449,7 +10449,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                     # Raw date: no tz conversion. API date intent, compared against local now_date.
                     fc_date = fc_obj.date()
                     forecast_by_date.setdefault(fc_date, entry)
-                except ValueError, TypeError:
+                except (ValueError, TypeError):
                     continue
             today_fc = forecast_by_date.get(now_date)
             tomorrow_fc = forecast_by_date.get(tomorrow_date)
@@ -11825,7 +11825,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
             try:
                 _dt_obj = datetime.fromisoformat(_dt_str)
                 _band_timestamps.append(dt_util.as_local(_dt_obj) if _dt_obj.tzinfo else _dt_obj)
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 continue
 
         # Compute pre-cool band parameters for chart dip visualization
@@ -11957,7 +11957,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                         e = {**e, "lower": round(float(e["lower"]) - exp, 1)}
                 out.append(e)
             return out
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             _LOGGER.debug("chart widened band unavailable", exc_info=True)
             return band
 
@@ -12007,7 +12007,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                 )
                 out.append({**e, "lower": round(band.floor, 1), "upper": round(band.ceiling, 1)})
             return out
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             _LOGGER.debug("chart bank band unavailable, drawing the band schedule", exc_info=True)
             return raw_band
 
@@ -12317,7 +12317,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
             if abs(float(hold_lower) - float(lower)) < 0.05 and abs(float(hold_upper) - float(upper)) < 0.05:
                 return {}
             return {"hold_lower": round(float(hold_lower), 2), "hold_upper": round(float(hold_upper), 2)}
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return {}
 
     def _fan_cycling_target_now(self) -> float:
@@ -14131,7 +14131,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                 # Issue #1397: counted as the occupant's, so CA no longer holds this setpoint (dialling back to CA's
                 # value is the occupant again, until CA writes it).
                 self.automation_engine.forget_held_own_setpoint()
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 # A missing PRIOR setpoint with a readable new one (Sensi reports temperature=null while Off)
                 # is a real occupant change and keeps its original override semantics (Issue #1049, pinned by
                 # test_missing_prior_setpoint_without_unavailable_...). Only an UNREADABLE NEW value -- the
@@ -14162,7 +14162,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                         if _last_cmd_time is not None
                         else "None"
                     )
-                except TypeError, AttributeError:
+                except (TypeError, AttributeError):
                     _cmd_age = "None"
                 _LOGGER.debug(
                     "Setpoint override swallowed (non-numeric temp): old_temp=%s new_temp=%s "
@@ -14326,7 +14326,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                 _fan_cmd_age = (
                     f"{seconds_since(_fan_ct, now=dt_util.now()):.0f}s ago" if _fan_ct is not None else "None"
                 )
-            except TypeError, AttributeError:
+            except (TypeError, AttributeError):
                 _fan_cmd_age = "None"
             try:
                 _hvac_cmd_age = (
@@ -14334,7 +14334,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                     if _last_cmd_time is not None
                     else "None"
                 )
-            except TypeError, AttributeError:
+            except (TypeError, AttributeError):
                 _hvac_cmd_age = "None"
             _LOGGER.info(
                 "Manual HVAC fan_mode change detected: %s -> %s (fan_cmd=%s, hvac_cmd=%s, expected_confirmation=%s)",
@@ -16793,7 +16793,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                 ts = ts.replace(tzinfo=UTC)
             local_hour = dt_util.as_local(ts).hour
             return 8 <= local_hour <= 19
-        except ValueError, AttributeError:
+        except (ValueError, AttributeError):
             return False
 
     def _select_estimator(
@@ -16903,7 +16903,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                     and not self._is_solar_hour(current[-1]["ts"])
                 ):
                     windows.append(list(current))
-            except ValueError, KeyError:
+            except (ValueError, KeyError):
                 pass
             current.clear()
 
@@ -16966,7 +16966,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
             if ts1.tzinfo is None:
                 ts1 = ts1.replace(tzinfo=UTC)
             dt_hours = (ts1 - ts0).total_seconds() / 3600.0
-        except ValueError, KeyError:
+        except (ValueError, KeyError):
             return None
 
         if abs(t_end - t_start) < THERMAL_CHART_LOG_PASSIVE_MIN_DT_F:
@@ -17032,7 +17032,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                 if ts1.tzinfo is None:
                     ts1 = ts1.replace(tzinfo=UTC)
                 dt_hours = (ts1 - ts0).total_seconds() / 3600.0
-            except ValueError, KeyError:
+            except (ValueError, KeyError):
                 continue
 
             t_start = window[0]["indoor"]
@@ -17129,7 +17129,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                     and not self._is_solar_hour(current[-1]["ts"])
                 ):
                     windows.append(list(current))
-            except ValueError, KeyError:
+            except (ValueError, KeyError):
                 pass
             current.clear()
 
@@ -17193,7 +17193,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
             if ts1.tzinfo is None:
                 ts1 = ts1.replace(tzinfo=UTC)
             dt_hours = (ts1 - ts0).total_seconds() / 3600.0
-        except ValueError, KeyError:
+        except (ValueError, KeyError):
             return None
 
         if abs(t_end - t_start) < THERMAL_CHART_LOG_PASSIVE_MIN_DT_F:
@@ -17280,7 +17280,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                 if ts1.tzinfo is None:
                     ts1 = ts1.replace(tzinfo=UTC)
                 dt_hours = (ts1 - ts0).total_seconds() / 3600.0
-            except ValueError, KeyError:
+            except (ValueError, KeyError):
                 continue
 
             t_start = window[0]["indoor"]
@@ -17386,7 +17386,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
         try:
             _ts_first = entries[0].get("ts", "?")
             _ts_last = entries[-1].get("ts", "?")
-        except IndexError, AttributeError:
+        except (IndexError, AttributeError):
             _ts_first = _ts_last = "?"
         _LOGGER.info(
             "Solar phase fit: %d chart_log entries available, scanning last %d day(s) (%s–%s)",
@@ -17411,7 +17411,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                 local0 = dt_util.as_local(ts0)
                 if 8 <= local0.hour < 20:
                     windows.append(list(current))
-            except ValueError, KeyError:
+            except (ValueError, KeyError):
                 pass
             current.clear()
 
@@ -17558,7 +17558,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                 continue
             try:
                 day_str = datetime.fromisoformat(entry["ts"]).strftime("%Y-%m-%d")
-            except KeyError, ValueError:
+            except (KeyError, ValueError):
                 continue
             days[day_str].append(entry)
 
@@ -17569,7 +17569,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
             _newest = datetime.fromisoformat(entries[-1]["ts"])
             _now = dt_util.now()
             today_key = (_now.astimezone(_newest.tzinfo) if _newest.tzinfo else _now).strftime("%Y-%m-%d")
-        except KeyError, ValueError, TypeError:
+        except (KeyError, ValueError, TypeError):
             today_key = None
 
         committed = 0
@@ -19698,7 +19698,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                 continue
             try:
                 ov_time = datetime.fromisoformat(ov_time_str)
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 continue
             preceding = [
                 e for e in recent_events if e.get("type") in automation_event_types and e.get("time", "") < ov_time_str
@@ -19717,7 +19717,7 @@ class ClimateAdvisorCoordinator(DataUpdateCoordinator):
                                 "gap_seconds": round(gap_seconds),
                             },
                         )
-                except ValueError, TypeError:
+                except (ValueError, TypeError):
                     pass
 
         current_data = self.data or {}
@@ -22391,7 +22391,7 @@ def _solar_factor(
     """
     try:
         h = int(local_hour)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return 0.0
     effective_hour = h - int(round(phase_offset_h))
     if effective_hour < THERMAL_SOLAR_DAYTIME_START_H or effective_hour >= THERMAL_SOLAR_DAYTIME_END_H:
@@ -22420,7 +22420,7 @@ def _estimate_solar_phase_offset(
     # Parse timestamps
     try:
         times = [datetime.fromisoformat(str(e["ts"])) for e in window_entries]
-    except KeyError, ValueError, TypeError:
+    except (KeyError, ValueError, TypeError):
         return None, REJECT_TOO_FEW_SAMPLES
 
     # Window span check
@@ -22431,7 +22431,7 @@ def _estimate_solar_phase_offset(
     # Extract indoor temps
     try:
         indoor_temps = [float(e["indoor"]) for e in window_entries]
-    except KeyError, ValueError, TypeError:
+    except (KeyError, ValueError, TypeError):
         return None, REJECT_SMALL_DELTA
 
     # Indoor ΔT check
@@ -22466,7 +22466,7 @@ def _entry_hour(entry: dict) -> int | None:
     """Parse local hour from a chart_log entry ts field. Returns None on failure."""
     try:
         return datetime.fromisoformat(entry["ts"]).hour
-    except KeyError, ValueError, TypeError:
+    except (KeyError, ValueError, TypeError):
         return None
 
 
@@ -22732,7 +22732,7 @@ def _compute_pre_cool_trigger_time_pure(
                 sleep_dt = sleep_dt - timedelta(days=1)
             if trig < sleep_dt:
                 trig = dt_util.as_utc(sleep_dt)
-        except ValueError, IndexError:
+        except (ValueError, IndexError):
             pass  # malformed sleep_time: keep wake - offset
         return trig
 
@@ -22969,7 +22969,7 @@ def _find_ceiling_breach_time(
             if ts_str:
                 try:
                     return datetime.fromisoformat(ts_str)
-                except ValueError, TypeError:
+                except (ValueError, TypeError):
                     continue
     return None
 
@@ -23130,7 +23130,7 @@ def _band_with_commanded_window(
         try:
             ts = dt_util.parse_datetime(str(entry.get("ts")))
             inside = ts is not None and now <= ts <= until
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             inside = False
         upper = entry.get("upper")
         if inside and isinstance(upper, int | float) and commanded < upper:
@@ -23326,7 +23326,7 @@ def _build_predicted_indoor_future(
                 _lts = dt_util.as_local(_dt_o) if _dt_o.tzinfo else _dt_o
                 if _lts > now:
                     _future_timestamps_for_band.append(_lts)
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 pass
         # Compute pre-cool band parameters so the prediction curve tracks the pre-cool setpoint
         _ode_pc_trigger_h: float | None = None
@@ -23393,7 +23393,7 @@ def _build_predicted_indoor_future(
         try:
             dt_obj = datetime.fromisoformat(dt_str)
             local_ts = dt_util.as_local(dt_obj) if dt_obj.tzinfo else dt_obj
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             continue
         if local_ts <= now:
             skipped_past += 1
@@ -23572,7 +23572,7 @@ def _build_predicted_indoor_future(
             try:
                 _pt_dt = datetime.fromisoformat(_pt["ts"])
                 _next_dt = datetime.fromisoformat(_next["ts"])
-            except ValueError, KeyError:
+            except (ValueError, KeyError):
                 continue
             _mid_dt = _pt_dt + (_next_dt - _pt_dt) / 2
             _mid_temp = round((_pt["temp"] + _next["temp"]) / 2, 1)
@@ -23632,7 +23632,7 @@ def _build_outdoor_curve(
             if local_dt.date() != today:
                 continue
             known[local_dt.hour] = float(temp)
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             continue
 
     if not known:
@@ -23740,7 +23740,7 @@ def _parse_forecast_entries(hourly_forecast: list[dict] | None) -> list[tuple[da
         try:
             dt_obj = datetime.fromisoformat(dt_str)
             result.append((dt_obj, float(temp)))
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             continue
     return result
 
@@ -23751,7 +23751,7 @@ def _daily_entry_date(entry: Any) -> date | None:
         return None
     try:
         return datetime.fromisoformat(entry.get("datetime", "")).date()
-    except ValueError, TypeError:
+    except (ValueError, TypeError):
         return None
 
 
@@ -23849,7 +23849,7 @@ def _build_extended_hourly_forecast(
             continue
         try:
             datetime.fromisoformat(dt_str)
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             continue
         real_entries.append(entry)
 
@@ -23864,7 +23864,7 @@ def _build_extended_hourly_forecast(
             continue
         try:
             dt_obj = datetime.fromisoformat(dt_str)
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             continue
         daily_parsed.append((dt_obj, entry))
 
@@ -24048,7 +24048,7 @@ def _build_outdoor_humidity_feelslike_forecast(
         dt_str = entry.get("datetime") or entry.get("time")
         try:
             dt_obj = datetime.fromisoformat(dt_str)  # type: ignore[arg-type]
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             continue
         local_dt = dt_util.as_local(dt_obj) if dt_obj.tzinfo else dt_obj
         try:
@@ -24061,7 +24061,7 @@ def _build_outdoor_humidity_feelslike_forecast(
             continue
         try:
             rh_f = float(rh)
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             continue
         if not math.isfinite(rh_f) or not 0.0 <= rh_f <= 100.0:
             continue
@@ -24211,7 +24211,7 @@ def _band_entry_at(schedule: list[dict], now: datetime) -> dict:
         try:
             ts_dt = datetime.fromisoformat(ts_str)
             ts_dt = dt_util.as_local(ts_dt) if ts_dt.tzinfo else ts_dt
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             continue
         if ts_dt <= now and (best is None or ts_dt > best[0]):
             best = (ts_dt, entry)
@@ -24729,7 +24729,7 @@ def _parse_time(time_str: str) -> time:
         if len(parts) < 2:
             raise ValueError(f"Expected HH:MM format, got {time_str!r}")
         return time(int(parts[0]), int(parts[1]))
-    except ValueError, IndexError, AttributeError:
+    except (ValueError, IndexError, AttributeError):
         _LOGGER.warning(
             "Could not parse time %r — defaulting to 06:00",
             time_str,

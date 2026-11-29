@@ -179,7 +179,7 @@ def _num(value: Any) -> float | None:
         return None
     try:
         f = float(value)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
     return f if math.isfinite(f) else None
 
@@ -243,7 +243,7 @@ class ChartIndex:
                 continue
             try:
                 dt = parse_ts(r.get("ts"), tz)
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 continue
             parsed.append((dt.timestamp(), dt, r))
         parsed.sort(key=lambda p: p[0])
@@ -361,7 +361,7 @@ class ChartIndex:
         # the earlier rule (no ``heat=``) keeps the earlier heat-then-cool order.
         try:
             moded = commanded_setpoint is not None and "heat" in inspect.signature(commanded_setpoint).parameters
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             moded = False
         last_active: tuple[float, str] | None = None
         for (lo, hi), dt, r in zip(self.band, self.dts, self.rows, strict=True):
@@ -498,7 +498,7 @@ def decode_archive(data: Any) -> list[dict]:
                 for k, v in enumerate(s["t"])
                 if v is not None
             ]
-        except KeyError, TypeError, ValueError:
+        except (KeyError, TypeError, ValueError):
             continue
         out.append({"issued": issued.isoformat(timespec="minutes"), "source": s.get("s", ""), "hours": hours})
     out.sort(key=lambda s: s["issued"])
@@ -515,7 +515,7 @@ class ForecastIndex:
             try:
                 issued = parse_ts(s["issued"], idx.tz).timestamp()
                 hours = {int(parse_ts(h, idx.tz).timestamp()): float(v) for h, v in s["hours"]}
-            except KeyError, TypeError, ValueError:
+            except (KeyError, TypeError, ValueError):
                 continue
             items.append((issued, hours))
         items.sort(key=lambda x: x[0])
@@ -658,7 +658,7 @@ def _cycle_end(c: dict) -> float:
     samples = c.get("samples") or []
     try:
         return float(samples[-1][0])
-    except IndexError, TypeError, ValueError:
+    except (IndexError, TypeError, ValueError):
         return float(c.get("t_on", 0))
 
 
@@ -796,7 +796,7 @@ def window_records(learning_db: dict | None) -> dict[str, tuple[dtime, dtime]]:
             o, c = rec.get("window_open_time"), rec.get("window_close_time")
             if o and c:
                 out[str(rec["date"])[:10]] = (dtime.fromisoformat(o), dtime.fromisoformat(c))
-        except KeyError, TypeError, ValueError:
+        except (KeyError, TypeError, ValueError):
             continue
     return out
 
@@ -906,7 +906,7 @@ def v3_curve(
     for p in result:
         try:
             out[int(round(datetime.fromisoformat(p["ts"]).timestamp()))] = float(p["temp"])
-        except KeyError, TypeError, ValueError:
+        except (KeyError, TypeError, ValueError):
             continue
     return out
 
@@ -958,7 +958,7 @@ def infer_sleep(rows: list[dict], primary: str, tz: tzinfo) -> tuple[str | None,
             continue
         try:
             hr = parse_ts(r.get("ts"), tz).astimezone(tz).hour
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             continue
         for k, v in sens.items():
             fv = _num(v)
@@ -1112,7 +1112,7 @@ def _model_kw(fn: Any, name: str, model: Any) -> dict[str, Any]:
         return {}
     try:
         params = inspect.signature(fn).parameters
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return {}
     return {name: model} if name in params else {}
 
@@ -1661,7 +1661,7 @@ def run_backtest(
 def _jsonable(obj: Any) -> Any:
     try:
         return json.loads(json.dumps(obj, default=str))
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
 
 

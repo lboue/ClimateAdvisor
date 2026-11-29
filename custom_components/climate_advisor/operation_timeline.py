@@ -1051,7 +1051,7 @@ def from_dict(d: Mapping[str, Any]) -> Timeline | None:
             latched=bool(d["latched"]),
             regen_reason=d.get("regen_reason"),
         )
-    except KeyError, TypeError, ValueError:
+    except (KeyError, TypeError, ValueError):
         return None
 
 

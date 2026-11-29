@@ -446,7 +446,7 @@ def evidence_from_record(rec: Any) -> ns.Evidence | None:
             float(raw.get("cool_hours", 0.0)),
             {str(k): float(v) for k, v in (raw.get("sensor_hours") or {}).items()},
         )
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
 
 

@@ -99,7 +99,7 @@ def current_commit() -> str | None:
             timeout=10,
             check=False,
         )
-    except OSError, subprocess.SubprocessError:
+    except (OSError, subprocess.SubprocessError):
         return None
     sha = out.stdout.strip()
     return sha or None

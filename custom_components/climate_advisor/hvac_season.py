@@ -37,7 +37,7 @@ def season_of_day(heating: bool, cooling_or_fan: bool) -> str:
 def _local_date(value: Any, tz: tzinfo) -> date | None:
     try:
         dt = datetime.fromisoformat(str(value))
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
     dt = dt.replace(tzinfo=tz) if dt.tzinfo is None else dt
     return dt.astimezone(tz).date()

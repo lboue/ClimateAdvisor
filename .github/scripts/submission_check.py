@@ -845,7 +845,7 @@ def cmd_post() -> None:
             ai_review = json.loads(ai_path.read_text(encoding="utf-8"))
             if not isinstance(ai_review, dict):
                 ai_review = None
-        except json.JSONDecodeError, UnicodeDecodeError:
+        except (json.JSONDecodeError, UnicodeDecodeError):
             ai_review = None
     text, complete = compose_comment(check, ai_review, repo)
     number = str(check["number"])

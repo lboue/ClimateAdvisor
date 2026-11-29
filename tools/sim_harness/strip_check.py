@@ -61,7 +61,7 @@ def _covers(spans: Iterable[Mapping[str, Any]], row: str, at: datetime) -> bool:
         try:
             if datetime.fromisoformat(str(d["start"])) <= at < datetime.fromisoformat(str(d["end"])):
                 return True
-        except KeyError, TypeError, ValueError:
+        except (KeyError, TypeError, ValueError):
             continue
     return False
 
@@ -177,7 +177,7 @@ def _samples(tl: Timeline, now: datetime, end: datetime, strips: list[Mapping[st
         for k in ("start", "end"):
             try:
                 marks.append(datetime.fromisoformat(str(d[k])))
-            except KeyError, TypeError, ValueError:
+            except (KeyError, TypeError, ValueError):
                 continue
     for r in list(getattr(tl, "runs", ()) or ()):
         marks += [r.start, r.end]
@@ -205,7 +205,7 @@ def _check_window_ends(tl: Timeline, now: datetime, end: datetime, strips, flag)
             continue
         try:
             a, b = datetime.fromisoformat(str(d["start"])), datetime.fromisoformat(str(d["end"]))
-        except KeyError, TypeError, ValueError:
+        except (KeyError, TypeError, ValueError):
             continue
         if a < end:
             got.append((a, b))
@@ -256,7 +256,7 @@ def strip_problems(
     for e in activity or ():
         try:
             at = datetime.fromisoformat(str(e.get("ts")))
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             continue
         if not (now < at <= end):
             continue
@@ -293,7 +293,7 @@ def _check_run_lengths(tl: Timeline, now: datetime, end: datetime, strips, flag)
                 continue
             try:
                 a, b = datetime.fromisoformat(str(d["start"])), datetime.fromisoformat(str(d["end"]))
-            except KeyError, TypeError, ValueError:
+            except (KeyError, TypeError, ValueError):
                 continue
             if b <= r.start or a >= r.end:
                 continue
@@ -318,7 +318,7 @@ def summarize_strips(strips: list[Mapping[str, Any]] | None, now: datetime) -> d
     for d in strips:
         try:
             a, b = datetime.fromisoformat(str(d["start"])), datetime.fromisoformat(str(d["end"]))
-        except KeyError, TypeError, ValueError:
+        except (KeyError, TypeError, ValueError):
             continue
         if a >= now + HORIZON:
             continue
@@ -332,7 +332,7 @@ def activity_hours(activity: list[Mapping[str, Any]] | None, now: datetime, key:
     for e in activity or ():
         try:
             at = datetime.fromisoformat(str(e.get("ts")))
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             continue
         if now < at <= now + HORIZON and e.get(key):
             out.append(f"{at:%H:%M}")

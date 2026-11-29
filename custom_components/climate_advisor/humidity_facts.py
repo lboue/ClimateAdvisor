@@ -642,7 +642,7 @@ def humid_air_ceiling_from_config(config: Mapping[str, Any] | None) -> float | N
     raw = cfg.get(CONF_HUMID_AIR_GUARD_CEILING_F, DEFAULT_HUMID_AIR_GUARD_CEILING_F)
     try:
         value = float(raw)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return DEFAULT_HUMID_AIR_GUARD_CEILING_F
     if value != value:  # NaN
         return DEFAULT_HUMID_AIR_GUARD_CEILING_F

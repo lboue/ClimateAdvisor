@@ -48,7 +48,7 @@ def _finite(v: object) -> float | None:
         return None
     try:
         f = float(v)  # type: ignore[arg-type]
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return None
     return f if math.isfinite(f) else None
 

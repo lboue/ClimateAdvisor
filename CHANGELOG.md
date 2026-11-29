@@ -3,6 +3,11 @@
 All notable changes to Climate Advisor are documented here.
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) conventions.
 
+## [0.9.97] — 2026-11-29
+
+### Fixed
+- #1755: Climate Advisor failed to load entirely due to a Python 2 syntax error left in the code; it now loads normally.
+
 ## [0.9.96] — 2026-11-29
 
 ### Added
